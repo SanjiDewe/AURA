@@ -107,7 +107,7 @@ Workers are responsible for tasks such as:
 - Provider-specific request/response integration.
 - Image and video processing workflows.
 - Output validation and metadata extraction.
-- Quality evaluation support.
+- Technical output validation support.
 - Thumbnail and preview preparation where required.
 
 The Python worker layer communicates with the core backend through versioned internal job/event contracts and the queue. It must not bypass backend authorization or directly mutate unrelated application state.

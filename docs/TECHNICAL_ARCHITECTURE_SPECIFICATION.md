@@ -929,7 +929,7 @@ The following are proposed endpoint groups, not finalized endpoint contracts.
 - Submit editing instruction.
 - Retrieve execution status.
 - Retrieve execution events.
-- Request cancellation.
+- Request internal provider-operation termination for timeout, failure, or cleanup (system-controlled only).
 - Retrieve generated results.
 - Retrieve revision history.
 
@@ -993,7 +993,7 @@ Proposed internal events:
 - `execution.started`
 - `execution.completed`
 - `execution.failed`
-- `execution.cancelled`
+- `execution.provider_operation_terminated` (internal event only)
 - `asset.registered`
 - `asset.deleted`
 - `library.item.saved`
@@ -1457,7 +1457,7 @@ They are technical choices, not permission to change product behavior.
 - Execution timeout policy.
 - Infrastructure retry limits.
 - Queue priority strategy.
-- Cancellation behavior for providers that do not support cancellation.
+- Provider-operation termination and late-result handling when providers do not support cancellation.
 - Cost limits and usage quotas.
 - Monitoring and alert thresholds.
 
@@ -1711,7 +1711,7 @@ The following items are now clarified at the architecture level:
 | Re-saving a deleted/expired result | Create a new save operation and consume a new sequence |
 | Revision selection | Separate latest successful revision from selected working revision |
 | Late provider output | Never register terminal execution output as a successful result |
-| Retry accounting | Separate infrastructure retries from quality recovery attempts |
+| Retry and failover accounting | Bound provider attempts and infrastructure retries separately; do not change user quota |
 | Retention clock | Use server-side UTC timestamps and a 72-hour warning threshold |
 | Technology stack | Use the approved baseline in Technology Stack and Infrastructure Decision v1.1 |
 | Agent and media providers | Defer vendor selection; multi-provider adapter architecture is mandatory |
@@ -1728,7 +1728,7 @@ The following remain technical or operational decisions requiring evaluation bef
 - Database sizing, backup configuration, and recovery objectives.
 - S3 versioning, lifecycle, and verifiable physical purge policy.
 - SQS visibility, retry, dead-letter, and queue-priority configuration.
-- Specific Agent/model and image/video provider vendors, versions, and routing policy (multi-provider required).
+- Specific Agent/model and image/video provider vendors and versions (multi-provider required; automatic quality-first routing and compatible-provider failover approved).
 - Provider-side retention, training, and deletion guarantees.
 - Worker sizing, infrastructure retry limits, execution timeouts, and cost quotas.
 

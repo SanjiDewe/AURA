@@ -2,8 +2,8 @@
 
 **Project:** AURA — Automated Universal Rendering & Art  
 **Document:** Technical Architecture Specification  
-**Status:** Proposed — Pending Review  
-**Version:** 0.1  
+**Status:** Proposed — Technical Clarifications Added  
+**Version:** 0.2  
 **Scope:** Web and Android Platform — Initial Release  
 **Product References:**
 - Media Library Specification v1.1
@@ -1565,3 +1565,187 @@ The architecture must preserve the approved Workspace and Media Library behavior
 **Current document status: Proposed technical architecture, pending user review.**
 
 No implementation, repository changes, or technology vendor selections are authorized by this document.
+
+
+# 29. Lifecycle and Ownership Clarifications
+
+This section makes the technical interpretation of the approved independent-lifecycle rules explicit. It does not introduce new user-facing product behavior.
+
+## 29.1 Separate Logical Relationships from Physical Files
+
+AURA must not equate a Library entry, a Bubble asset relationship, and a physical storage object.
+
+They are separate records with separate lifecycle rules:
+
+- A **Storage Object** represents the physical bytes.
+- A **Media Asset** represents the logical media identity and metadata.
+- A **Library Entry** makes an asset visible and manageable in Media Library.
+- A **Bubble Asset Relationship** makes an asset available within a specific Editing Bubble.
+- A **Revision Relationship** connects a generated result to its revision lineage and working context.
+
+One logical asset may have more than one valid relationship. A single physical object may be reused by multiple relationships when the content is identical and access boundaries permit it.
+
+## 29.2 Bubble Deletion
+
+When a Bubble is deleted:
+
+1. Its conversation and Bubble-owned state are permanently removed from the active product.
+2. Its Bubble-specific relationships to source, reference, and generated assets are removed.
+3. Assets independently represented by Library entries remain available in Media Library.
+4. Assets referenced by another active Bubble remain available to that Bubble.
+5. A physical storage object is eligible for purge only when no valid Library entry, Bubble relationship, or other authorized retention relationship still requires it.
+
+This means deleting a Bubble removes its internal session and relationships; it must not cascade into independently stored Library media.
+
+## 29.3 Library Deletion or Expiration
+
+When a Library entry is manually deleted or expires:
+
+1. The Library entry becomes unavailable in Media Library.
+2. The Library retention lifecycle ends for that entry.
+3. If an active Bubble still has a valid relationship to the asset, that Bubble relationship remains available according to the Bubble's independent lifecycle.
+4. If the item is a generated result retained in a Bubble, its save status returns to Save to Library.
+5. Physical storage is purged only after no valid Bubble or other authorized relationship requires the object.
+
+This interpretation preserves independent lifecycles without making an active Bubble lose media solely because a separate Library entry expired.
+
+## 29.4 Individual Bubble Asset Deletion
+
+When a user deletes an individual asset from a Bubble, AURA removes that Bubble's relationship to the asset and the relevant Bubble-level history or references.
+
+It must not delete a Library entry or another Bubble's relationship.
+
+If the asset has no remaining valid relationships, its physical object may enter the purge workflow.
+
+## 29.5 Source and Reference Media Uploaded During Editing
+
+Newly uploaded source and reference media are registered as Library assets in their appropriate categories and are also associated with the Bubble that uses them.
+
+The Library entry and Bubble relationship have independent lifecycles.
+
+Deleting the Bubble does not remove the Library entry. Deleting or expiring the Library entry does not remove an active Bubble relationship.
+
+This relationship model avoids storing unnecessary duplicate physical files while preserving the distinct lifecycle rules.
+
+# 30. Filename Sequence Allocation
+
+The product specification requires sequence numbers to start at 01 and never be reused, including after deletion or expiration. It does not yet define the exact sequence namespace.
+
+The recommended technical default is:
+
+- Allocate sequences per user and normalized source filename base plus output extension.
+- Apply the sequence across all Bubbles owned by that user, not separately per Bubble.
+- Treat filename allocation as a backend transaction.
+- Persist a sequence ledger or monotonic counter that is not deleted when a Library entry is deleted or expires.
+- Never decrement or recycle a counter.
+- Resolve concurrent save requests through a database lock or atomic counter update.
+- Preserve the generated filename if the original source is later deleted.
+
+This is a technical recommendation, not a newly approved product rule. The exact sequence namespace remains an open decision until confirmed.
+
+# 31. Revision Pointer Semantics
+
+The Workspace specification distinguishes the current revision from the version selected in the Revision Gallery.
+
+To prevent implementation ambiguity, the backend should maintain separate references:
+
+- **Latest Successful Revision:** The most recently completed revision that passed quality checks.
+- **Selected Working Revision:** The version currently selected by the user as the context for a subsequent revision request.
+- **Execution Parent Revision:** The exact version recorded as the parent of a submitted revision execution.
+
+Selecting an older revision for preview must not silently overwrite the Latest Successful Revision pointer.
+
+When a user submits a revision while an older version is selected, the new execution must use that selected version as its Execution Parent Revision.
+
+After a new revision succeeds, it becomes the Latest Successful Revision. The user may still select another version for a later revision.
+
+These pointers are internal state-management details. They do not add a Set as Active action or change the Revision Gallery interaction.
+
+# 32. Save-to-Library Operation Identity
+
+Save-to-Library requires two distinct identities:
+
+1. **Save Request Idempotency Key:** Identifies one client request and its retries. Repeating the same request must return the same operation outcome.
+2. **Save Operation Record:** Records the successful or failed attempt to create a Library entry for a Bubble result.
+
+A later save after the Library entry has been deleted or expired is a new save operation and must be permitted while the Bubble result still exists.
+
+The new save operation receives a new filename sequence. The previous sequence remains permanently consumed.
+
+The system should enforce at most one active Library entry for the same Bubble result at a time, while retaining historical sequence allocation records.
+
+# 33. Execution and Recovery Boundary Clarifications
+
+## 33.1 One Active Execution
+
+The one-active-execution-per-Bubble rule must be enforced in the database or another shared atomic coordination layer.
+
+A request must not be accepted as a second active execution merely because it originates from another device, browser tab, or network retry.
+
+## 33.2 Terminal Execution States
+
+Completed, Failed, and Cancelled are terminal client-facing states for an execution record.
+
+A later user-requested editing attempt creates a new execution record.
+
+Recovery attempts belonging to one quality-control cycle remain associated with the original execution and must not be presented as independent user-requested revisions.
+
+## 33.3 Late Results After Cancellation
+
+If a provider returns output after an execution has been cancelled or superseded, the worker must not register that output as the successful result of the cancelled execution.
+
+The output must be discarded or handled as a non-user-visible temporary artifact under the applicable cleanup policy.
+
+## 33.4 Separate Retry Counters
+
+AURA must maintain separate counters for:
+
+- Infrastructure retries, such as retrying a transient network or worker failure.
+- Quality recovery attempts, which are limited to two after the initial generation.
+
+Infrastructure retries must not increase the quality recovery counter. Quality recovery attempts must never exceed the approved product limit.
+
+# 34. Retention Time Calculation
+
+The recommended technical interpretation of the 30-day retention periods is an exact UTC duration:
+
+- Bubble expiration timestamp = Bubble creation timestamp + 30 days.
+- Library item expiration timestamp = Library entry timestamp + 30 days.
+- Warning eligibility begins 72 hours before the relevant expiration timestamp.
+
+All calculations should use server-side UTC timestamps. Local timezone conversion is for display only and must not alter the underlying expiration instant.
+
+The retention scheduler must be idempotent. Repeated scheduler runs must not issue duplicate deletion operations or reset an expiration timestamp.
+
+This defines a technical calculation method for the already approved 30-day and three-day rules.
+
+# 35. Clarification Register
+
+The following items are now clarified at the architecture level:
+
+| Topic | Architecture clarification |
+|---|---|
+| Bubble deletion vs Library media | Remove Bubble relationships; retain independent Library entries |
+| Library deletion vs active Bubble | Remove Library visibility; preserve valid active Bubble relationship |
+| Shared source/reference assets | Reuse one logical/physical asset where valid; maintain independent relationships |
+| Sequence non-reuse | Preserve a permanent sequence ledger |
+| Re-saving a deleted/expired result | Create a new save operation and consume a new sequence |
+| Revision selection | Separate latest successful revision from selected working revision |
+| Late provider output | Never register cancelled execution output as a successful result |
+| Retry accounting | Separate infrastructure retries from quality recovery attempts |
+| Retention clock | Use server-side UTC timestamps and a 72-hour warning threshold |
+
+The following remain technical or operational decisions requiring evaluation before implementation:
+
+- Exact filename sequence namespace.
+- Cloud provider and region.
+- Authentication provider.
+- Web, Android, and backend frameworks.
+- Database and queue vendors.
+- Object storage provider and versioning configuration.
+- Initial AI model and image/video processing providers.
+- Backup expiration and verifiable physical purge policy.
+- Provider-side retention and deletion guarantees.
+- Infrastructure retry limits, execution timeouts, and cost quotas.
+
+No unresolved item in this register authorizes changing an approved product rule.

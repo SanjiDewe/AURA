@@ -3,12 +3,12 @@
 **Project:** AURA — Automated Universal Rendering & Art  
 **Document:** Technology Stack and Infrastructure Decision  
 **Status:** Approved Baseline — Provider Selections Deferred  
-**Version:** 1.0  
+**Version:** 1.1  
 **Scope:** Initial Web and Android Platform; Image and Video Editing Priorities  
 **Related Documents:**
-- Technical Architecture Specification v0.2
+- Technical Architecture Specification v0.4
 - Media Library Specification v1.1
-- Workspace Specification v1.0
+- Workspace Specification v1.1
 
 ---
 
@@ -243,7 +243,7 @@ A routing component may select an eligible provider based on:
 - Cost and usage limits.
 - User, product, or operational policy.
 
-Routing policy, user-facing provider selection, automatic fallback behavior, and commercial entitlements require separate product and technical decisions. No automatic cross-provider fallback should be assumed where it could materially change output quality, behavior, cost, or data handling.
+Provider selection is fully automatic and controlled by AURA. Routing prioritizes the best potential output quality while considering required capabilities, availability, latency, and internal cost controls. End users do not select providers. AURA may automatically fail over across all compatible providers within bounded operational limits. Compatibility must include explicit user constraints, including exact requested video duration. Provider switching must not silently weaken user requirements or increase user quota. Exact routing thresholds, provider compatibility metadata, timeout/retry/failover limits, and internal cost ceilings remain technical decisions.
 
 ### 6.4 Resilience and Vendor Independence
 
@@ -254,7 +254,7 @@ Provider integration must support:
 - Provider-specific rate limits and concurrency controls.
 - Circuit breaking or equivalent outage protection.
 - Auditable routing decisions.
-- Controlled retries that do not violate the approved quality-recovery limit.
+- Bounded infrastructure retries and automatic failover across compatible providers; exact operational limits remain pending.
 - Provider-specific data-retention and deletion assessment.
 
 Provider adapters do not guarantee that outputs from different providers are interchangeable. A provider change may require capability checks, prompt/request adaptation, quality validation, and regression testing.
@@ -323,7 +323,7 @@ The following items are intentionally not approved by this document:
 | Agent/model vendors and specific models | Deferred | Capability, quality, cost, latency, privacy, terms, and multi-provider tests |
 | Image processing providers | Deferred | Image editing capability matrix and comparative quality tests |
 | Video processing providers | Deferred | Video capability, duration, resolution, latency, cost, and reliability tests |
-| Provider routing and fallback policy | Pending | Product behavior, quality consistency, cost, and failure policy |
+| Provider routing implementation limits | Pending technical design | Provider compatibility matrix, routing thresholds, timeouts, bounded retries/failover, and internal cost ceilings; automatic quality-first routing and compatible-provider failover are approved |
 | Authentication provider (Cognito) | Candidate | Auth flows, account lifecycle, security, pricing, and integration review |
 | AWS deployment region | Pending; Singapore is a candidate | Availability, latency, cost, data residency, and provider connectivity |
 | Redis adoption and scope | Optional | Measured performance and coordination requirements |
@@ -371,7 +371,9 @@ This document selects implementation technologies; it does not change product be
 
 The following remain authoritative:
 - Media Library Specification v1.1.
-- Workspace Specification v1.0.
+- Workspace Specification v1.1.
+- Technical Architecture Specification v0.4.
+- Business Model, Subscription and Quota Specification v0.1.
 - Technical Architecture Specification, including its lifecycle, asset, execution, revision, and retention clarifications.
 
 In particular:
@@ -380,7 +382,11 @@ In particular:
 - Normal Mode and Preview Mode use one Unified Agent Execution Engine.
 - Only one execution may be active per Bubble.
 - Selected revision context and object-reference isolation must be preserved.
-- Quality recovery remains limited to two automatic attempts after initial generation.
+- Agent verification covers intent, target, references, selected revision, and explicit constraints; it is not subjective creative-quality scoring.
+- Technical output validation must enforce explicit user constraints, including exact requested video duration.
+- Users must confirm before execution; active execution input is immutable and users cannot cancel or modify it.
+- Provider selection and failover are automatic across compatible providers within bounded operational limits.
+- Quota is reserved before execution, settled only on validated success, and fully refunded on terminal technical failure.
 - Provider integration must not bypass AURA authorization, asset ownership, or execution-state controls.
 
 ## 13. Implementation Readiness and Next Steps
@@ -402,7 +408,7 @@ The technology choices marked Approved in Section 2 are the selected initial bas
 The following are explicitly not approved:
 - Specific Agent model vendors or model versions.
 - Specific image or video processing providers.
-- Provider routing, automatic fallback, or user-facing provider choice behavior.
+- Exact provider routing thresholds, provider compatibility matrix, timeout/retry/failover limits, and internal cost ceilings.
 - AWS production region.
 - Final authentication provider adoption.
 - Production resource sizing, service tiers, and infrastructure provisioning.

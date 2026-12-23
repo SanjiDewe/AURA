@@ -3,7 +3,7 @@
 **Project:** AURA — Automated Universal Rendering & Art  
 **Document:** Workspace Specification  
 **Status:** Approved  
-**Version:** 1.0
+**Version:** 1.1
 
 ## 1. Overview
 
@@ -140,9 +140,9 @@ Supported execution statuses are:
 - **Processing**
 - **Completed**
 - **Failed**
-- **Cancelled**
 
-Execution stages are dynamic and must reflect work actually being performed. AURA must not display fabricated stages or progress.
+
+Execution stages are dynamic and must reflect work actually being performed. AURA must not display fabricated stages or progress. Once execution starts, users cannot cancel or modify that active execution. Internal termination of provider operations for failure, timeout, or cleanup is system-controlled and must not be presented as a user cancellation.
 
 ## 8. Preview Mode
 
@@ -175,7 +175,7 @@ The Revision Gallery displays revision thumbnails in a horizontal row.
 - Selecting a thumbnail opens that revision in Preview.
 - Selection is for preview; there is no separate Set as Active action or confirmation step.
 - If the user requests a new revision while a particular version is selected, the Agent uses that selected version as the working context.
-- A result that fails the revision quality checks is not added to the Revision Gallery.
+- A result that fails technical integrity checks or explicit user constraints is not added to the Revision Gallery. Subjective creative-quality scoring must not be used to reject an otherwise technically valid result.
 
 The current revision is the active result by default. Earlier versions remain available for comparison and selection.
 
@@ -224,7 +224,7 @@ AURA follows Adaptive Confirmation with Preview Interpretation:
 - When ambiguity could materially affect the result, the Agent asks a focused clarification.
 - When useful, the Agent may show its visual interpretation before performing the revision.
 
-The Agent should handle routine editing reasoning autonomously rather than requiring users to configure ordinary technical details.
+The Agent should handle routine editing reasoning autonomously rather than requiring users to configure ordinary technical details. User-selected instructions, preferences, and explicit output constraints take precedence over the Agent's default creative choices. The Agent must not silently replace or weaken them.
 
 ## 11. Revision History and Version Selection
 
@@ -240,19 +240,17 @@ Workspace maintains both object-level revision context and full Preview history.
 
 Revision Gallery selection is a preview and working-context selection. It does not create a separate Set as Active workflow.
 
-## 12. Revision Quality Control
+## 12. Agent Verification and Result Validation
 
-The Agent evaluates each revision against the user's instruction, target, constraints, and applicable quality requirements.
+Before execution, the Agent verifies its understanding of the user's intent, selected target and working version, source/reference assignments, and explicit constraints. It should handle routine technical reasoning autonomously and ask a focused clarification only when material ambiguity prevents reliable execution.
 
-If a revision fails quality checks, the Agent performs automatic recovery attempts.
+This verification is not subjective creative-quality scoring. AURA must not reject an otherwise technically valid result merely because an automated subjective score considers it insufficiently artistic.
 
-- The initial generation may be followed by a maximum of two automatic recovery attempts.
-- No third automatic recovery attempt is permitted.
-- If the result still fails, the Agent reports the failure and does not add the failed result to the Revision Gallery.
-- Previously successful versions remain available.
-- The user may provide new instructions and initiate another attempt.
+After generation, the system performs technical integrity and explicit-constraint validation. This includes file readability, valid media structure, successful processing, and user-specified objective requirements. For video, the final output must match the exact duration selected by the user.
 
-Failure explanations must be understandable and actionable. The Agent should explain a known cause in simple language and suggest a useful next step. It must not invent a cause when the cause is unknown.
+A result that fails technical integrity or an explicit user constraint is not a successful result and must not be added to the Revision Gallery. The system may perform bounded internal technical recovery or compatible-provider failover. Exact operational limits are defined by the technical architecture. If the system cannot satisfy the required constraints, the execution is Failed; the applicable quota refund rules are defined in the Business Model, Subscription and Quota Specification.
+
+A successfully generated result that meets explicit constraints remains a successful result even if the user subjectively prefers a different creative outcome. The user may provide new instructions and request another revision.
 
 ## 13. Save to Media Library
 
@@ -316,3 +314,12 @@ Workspace follows these principles:
 - **Quality-Controlled Revisions:** Failed results are not presented as successful revisions.
 - **Explicit Library Saving:** Generated editing results enter Media Library only through user action.
 - **Independent Lifecycles:** Bubble content and saved Library assets follow separate deletion and retention rules.
+
+
+## 16. User Choice and Explicit Output Constraints
+
+User-selected instructions, preferences, targets, references, and output constraints are authoritative. The Agent may choose routine technical methods and provider orchestration internally, but must not silently alter the user's requested creative outcome or explicit output properties.
+
+For video, the selected duration is an exact requirement. If the user selects 60 seconds, the final validated video must be exactly 60 seconds. A shorter or longer output is not a successful result. AURA must adapt generation and processing to meet the requested duration; if it cannot, the execution fails and the applicable quota refund rules apply.
+
+An alternative that changes the user's requested outcome or explicit constraints requires the user's approval before a new execution begins.

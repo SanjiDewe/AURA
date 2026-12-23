@@ -1471,7 +1471,7 @@ They are technical choices, not permission to change product behavior.
 
 # 27. Recommended Implementation Phases
 
-Implementation should proceed only after architecture review and technology selection.
+Implementation should proceed only after the remaining architecture and operational decisions are reviewed and the user gives explicit implementation approval. The baseline technology stack has been selected in Technology Stack and Infrastructure Decision v1.0.
 
 ## Phase 1 — Platform Foundation
 

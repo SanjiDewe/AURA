@@ -2,12 +2,13 @@
 
 **Project:** AURA — Automated Universal Rendering & Art  
 **Document:** Technical Architecture Specification  
-**Status:** Proposed — Technical Clarifications Added  
-**Version:** 0.3  
+**Status:** Proposed — Business and Execution Rules Aligned  
+**Version:** 0.4  
 **Scope:** Web and Android Platform — Initial Release  
 **Product References:**
 - Media Library Specification v1.1
-- Workspace Specification v1.0
+- Workspace Specification v1.1
+- Business Model, Subscription and Quota Specification v0.1
 
 ---
 
@@ -36,7 +37,8 @@ AURA's technical architecture follows these principles:
 9. **Secure by Default:** User data, media, credentials, and model-provider access must be protected.
 10. **Provider Flexibility:** AI model providers and media-processing engines should be replaceable without redesigning the entire platform.
 11. **Scalable Infrastructure:** The architecture should support growth in users, media volume, and processing demand.
-12. **Quality First:** Successful completion must depend on actual processing and quality evaluation, not fabricated progress or assumed success.
+12. **User Choice and Intent First:** User-selected instructions and explicit output constraints are authoritative; internal execution methods must adapt without silently changing the requested outcome.
+13. **Technical Validity:** Successful completion requires technically valid output that satisfies explicit user constraints, not subjective creative-quality scoring.
 
 # 3. System Architecture Overview
 
@@ -79,6 +81,9 @@ The client does not directly access private storage credentials, AI provider sec
 - Agent Orchestration Service
 - Execution Management Service
 - Notification Service
+- Subscription and Entitlement Service
+- Quota Ledger Service
+- Payment Integration Service
 
 Responsibilities:
 - Validate requests.
@@ -383,7 +388,6 @@ Responsibilities:
 - Active-job enforcement.
 - Status transitions.
 - Progress events.
-- Cancellation handling.
 - Failure handling.
 - Retry limits.
 - Result registration.
@@ -402,21 +406,24 @@ The execution architecture must prevent duplicate jobs for the same Bubble.
 
 ## 7.2 Execution Lifecycle
 
-The proposed lifecycle is:
+1. User prepares an editing request and may review or preview it.
+2. The Agent interprets intent, target, selected working version, references, and explicit constraints.
+3. The system validates request support and provider capability compatibility.
+4. The backend calculates and displays the exact AURA quota amount.
+5. The user completes mandatory final confirmation.
+6. The submitted input and approved quota amount are locked.
+7. Execution Management enforces one active execution per Bubble and reserves quota atomically.
+8. A worker performs processing through a compatible provider.
+9. The system validates output integrity and all applicable explicit user constraints.
+10. For video, exact requested duration is validated before success.
+11. If a provider fails or cannot meet the required capability, AURA may fail over to other compatible providers within bounded operational limits.
+12. Validated output is registered and the approved quota is settled.
+13. If compatible providers and internal technical handling fail, execution is Failed and the original quota reservation is refunded in full.
+14. The final outcome is persisted and the client is notified.
 
-1. User submits an editing instruction.
-2. Backend validates the Bubble and request.
-3. Execution Management checks whether another execution is active.
-4. A new execution record is created.
-5. The Agent retrieves the relevant Bubble context.
-6. The Agent interprets Target, Intent, and Constraints.
-7. The Agent prepares the processing plan.
-8. The execution is queued.
-9. A worker performs the requested processing.
-10. The result is evaluated.
-11. Recovery is performed when necessary.
-12. The final execution outcome is persisted.
-13. The client receives the updated execution state.
+The selected duration is a hard output constraint. A 60-second request requires a final video of exactly 60 seconds; a shorter or longer output is not successful. AURA must adapt generation and processing rather than silently substituting a different duration.
+
+Users cannot cancel or modify an execution after it starts. Internal provider termination for timeout, failure, or cleanup is system-controlled and is not a user cancellation.
 
 The system must not report completion before the result has been persisted and validated.
 
@@ -428,7 +435,6 @@ The client-facing statuses follow Workspace Specification:
 - Processing
 - Completed
 - Failed
-- Cancelled
 
 Internal processing may use additional detailed states, but these must map consistently to the approved client-facing statuses.
 
@@ -459,7 +465,6 @@ The lock must be released or reconciled after:
 
 - Successful completion.
 - Failure.
-- Cancellation.
 - Worker termination.
 - Recovery from infrastructure interruption.
 
@@ -473,13 +478,15 @@ AURA must not invent percentages or display simulated processing stages as real 
 
 If an external provider does not provide measurable progress, the interface should display the actual current stage or a non-numeric processing indicator.
 
-## 7.6 Cancellation
+## 7.6 System-Controlled Provider Termination
 
-Cancellation must be coordinated between the client, Execution Management, workers, and external providers where supported.
+Users cannot cancel or modify an execution after it starts. The API must reject user cancellation or mutation requests for an active execution.
 
-A cancellation request must not automatically be treated as successful until the execution system confirms the resulting state.
+The system may terminate provider-side operations internally for timeout, provider failure, execution failure, or cleanup. This internal action is not a user-initiated cancellation.
 
-If an external provider cannot cancel a submitted operation, the system must prevent the late result from being incorrectly registered as the active successful result.
+If a provider cannot cancel a submitted operation, the system must prevent late output from being registered as the active successful result. Late output must be discarded or retained only as a temporary artifact under cleanup policy.
+
+A failed execution triggers the approved quota refund workflow. Provider termination does not create a separate user charge.
 
 # 8. Agent Intelligence Architecture
 
@@ -574,25 +581,21 @@ The initial model provider and model selection remain undecided.
 
 ## 9.1 Processing Pipeline
 
-The media-processing pipeline should be separated from Agent reasoning.
+The media-processing pipeline must be separated from Agent reasoning and preserve explicit user constraints.
 
-Proposed pipeline:
-
-1. Receive processing request.
-2. Validate media ownership and access.
+1. Receive the confirmed, immutable execution request.
+2. Validate subscription entitlement, quota reservation, media ownership, and access.
 3. Retrieve source and reference assets.
-4. Inspect media format and technical properties.
-5. Prepare processing inputs.
-6. Submit the task to the appropriate processing adapter.
+4. Inspect media format, technical properties, target, and explicit constraints.
+5. Prepare inputs and select a provider whose declared capabilities satisfy the request.
+6. Submit the task through the appropriate processing adapter.
 7. Receive generated output.
-8. Validate output integrity.
-9. Perform quality evaluation.
-10. Register the generated result within the Bubble.
-11. Notify the client.
-
-The pipeline must support image and video as the initial media priorities.
-
-Audio and advanced design or motion capabilities should remain extensible rather than being treated as required initial implementations.
+8. Validate output integrity and explicit user constraints.
+9. For video, verify the exact requested duration. A mismatch is a technical validation failure, not success.
+10. Perform bounded internal technical recovery or automatic failover to another compatible provider without changing user requirements.
+11. Register the result only after all required validations pass.
+12. Settle the approved quota on success, or refund the original reservation in full on terminal technical failure.
+13. Notify the client.
 
 ## 9.2 Processing Adapters
 
@@ -1162,26 +1165,24 @@ The system should distinguish:
 - Model provider failure.
 - Processing timeout.
 - Result retrieval failure.
-- Quality evaluation failure.
+- Explicit output-constraint validation failure.
 - Storage failure.
 - Database transaction failure.
 - Retention deletion failure.
 
-## 18.2 Retry Strategy
+## 18.2 Retry and Failover Strategy
 
-Retries must be controlled by operation type.
+Retries and failover must be bounded by operation type and operational limits.
 
-Transient infrastructure failures may be retried according to bounded technical policies.
+- Provider selection and failover are fully automatic.
+- AURA prioritizes the best potential output quality while considering capability, availability, latency, and internal cost controls.
+- AURA may attempt all compatible providers, subject to bounded time, retry, and cost limits.
+- Compatibility includes every explicit user constraint, including exact requested video duration.
+- A provider unable to satisfy required constraints is not a compatible candidate for that execution.
+- Provider switching and internal technical retries do not increase user quota.
+- Exact operational limits remain pending technical design.
 
-Editing quality recovery is a separate product rule:
-
-- Initial generation.
-- Maximum two automatic recovery attempts.
-- No third automatic recovery attempt.
-- Failed result excluded from Revision Gallery.
-- Previous successful versions remain available.
-
-Infrastructure retries must not accidentally count as additional editing quality recovery attempts or create additional visible revisions.
+Subjective creative-quality scoring is not a success gate. Technical integrity and explicit user constraints are valid completion checks.
 
 ## 18.3 Recovery and Reconciliation
 
@@ -1363,7 +1364,7 @@ Deployments should support:
 
 # 23. Recommended Initial Technology Categories
 
-The technology and infrastructure baseline is recorded in **Technology Stack and Infrastructure Decision v1.0**. That decision selects Next.js/React/TypeScript for Web, Kotlin/Jetpack Compose for Android, NestJS/Fastify for the core backend, Python for AI/media workers, PostgreSQL on Amazon RDS, Amazon S3, Amazon SQS, ECS/Fargate, and CloudFront. Redis remains optional. OpenTelemetry, Grafana, GitHub Actions, and Terraform are the approved operational directions.
+The technology and infrastructure baseline is recorded in **Technology Stack and Infrastructure Decision v1.1**. That decision selects Next.js/React/TypeScript for Web, Kotlin/Jetpack Compose for Android, NestJS/Fastify for the core backend, Python for AI/media workers, PostgreSQL on Amazon RDS, Amazon S3, Amazon SQS, ECS/Fargate, and CloudFront. Redis remains optional. OpenTelemetry, Grafana, GitHub Actions, and Terraform are the approved operational directions.
 
 The stack decision is a separate decision record and must be read together with this architecture specification. It does not select specific Agent/model vendors or media-processing providers. Those integrations remain multi-provider and provider-neutral, with vendor selection deferred. Authentication and deployment region also retain their pending status.
 
@@ -1386,7 +1387,7 @@ The selected stack must preserve the product and architecture constraints define
 | Reference leakage | Cross-object context contamination | Strict reference-to-target relationships |
 | Worker interruption | Incomplete processing | Durable queue and execution reconciliation |
 | Incomplete physical deletion | Privacy and compliance exposure | Verified purge workflows and transparent policy |
-| Model output quality failure | Poor user experience | Quality evaluation and bounded recovery |
+| Explicit output constraint failure | Poor user experience | Capability-aware routing, technical validation, bounded compatible-provider failover, and full quota refund on terminal failure |
 | Concurrent clients | Inconsistent UI and state | Server-authoritative state and event synchronization |
 
 # 25. Product Rules That Must Remain Unchanged
@@ -1432,7 +1433,7 @@ They are technical choices, not permission to change product behavior.
 
 - Specific Agent/model vendors and model versions (deferred; multi-provider architecture required).
 - Specific image and video processing providers (deferred; multi-provider architecture required).
-- Provider routing, fallback, and capability-selection policy.
+- Exact provider routing thresholds, provider compatibility matrix, timeout/retry/failover limits, and internal cost ceilings.
 - Provider data retention and training policies.
 - Provider concurrency and rate limits.
 
@@ -1471,7 +1472,7 @@ They are technical choices, not permission to change product behavior.
 
 # 27. Recommended Implementation Phases
 
-Implementation should proceed only after the remaining architecture and operational decisions are reviewed and the user gives explicit implementation approval. The baseline technology stack has been selected in Technology Stack and Infrastructure Decision v1.0.
+Implementation should proceed only after the remaining architecture and operational decisions are reviewed and the user gives explicit implementation approval. The baseline technology stack has been selected in Technology Stack and Infrastructure Decision v1.1.
 
 ## Phase 1 — Platform Foundation
 
@@ -1534,7 +1535,7 @@ The phases are an implementation proposal. They do not authorize starting develo
 
 # 28. Final Architecture Position
 
-AURA uses the approved technology baseline recorded in **Technology Stack and Infrastructure Decision v1.0**: a cloud-first modular backend, shared Web and Android service foundation, PostgreSQL application state, private object storage, durable asynchronous processing, and provider-neutral AI/media adapters.
+AURA uses the approved technology baseline recorded in **Technology Stack and Infrastructure Decision v1.1**: a cloud-first modular backend, shared Web and Android service foundation, PostgreSQL application state, private object storage, durable asynchronous processing, and provider-neutral AI/media adapters.
 
 The Unified Agent Execution Engine is the central orchestration component for editing workflows. Asset relationships and independent retention lifecycles remain foundational requirements.
 
@@ -1662,15 +1663,15 @@ A request must not be accepted as a second active execution merely because it or
 
 ## 33.2 Terminal Execution States
 
-Completed, Failed, and Cancelled are terminal client-facing states for an execution record.
+Completed and Failed are terminal client-facing states. Provider-side cancellation or termination is internal and must not appear as a user-terminal execution.
 
 A later user-requested editing attempt creates a new execution record.
 
 Recovery attempts belonging to one quality-control cycle remain associated with the original execution and must not be presented as independent user-requested revisions.
 
-## 33.3 Late Results After Cancellation
+## 33.3 Late Results After System-Terminated Provider Operations
 
-If a provider returns output after an execution has been cancelled or superseded, the worker must not register that output as the successful result of the cancelled execution.
+If a provider returns output after a provider operation has been terminated internally or an execution has reached a terminal state, the worker must not register that output as the successful result of the terminal execution.
 
 The output must be discarded or handled as a non-user-visible temporary artifact under the applicable cleanup policy.
 
@@ -1679,9 +1680,9 @@ The output must be discarded or handled as a non-user-visible temporary artifact
 AURA must maintain separate counters for:
 
 - Infrastructure retries, such as retrying a transient network or worker failure.
-- Quality recovery attempts, which are limited to two after the initial generation.
+- bounded internal technical recovery and provider attempts; exact limits remain pending.
 
-Infrastructure retries must not increase the quality recovery counter. Quality recovery attempts must never exceed the approved product limit.
+Infrastructure retries must not increase the quality recovery counter. Internal technical recovery and provider attempts must remain bounded by approved operational limits.
 
 # 34. Retention Time Calculation
 
@@ -1709,10 +1710,10 @@ The following items are now clarified at the architecture level:
 | Sequence non-reuse | Preserve a permanent sequence ledger |
 | Re-saving a deleted/expired result | Create a new save operation and consume a new sequence |
 | Revision selection | Separate latest successful revision from selected working revision |
-| Late provider output | Never register cancelled execution output as a successful result |
+| Late provider output | Never register terminal execution output as a successful result |
 | Retry accounting | Separate infrastructure retries from quality recovery attempts |
 | Retention clock | Use server-side UTC timestamps and a 72-hour warning threshold |
-| Technology stack | Use the approved baseline in Technology Stack and Infrastructure Decision v1.0 |
+| Technology stack | Use the approved baseline in Technology Stack and Infrastructure Decision v1.1 |
 | Agent and media providers | Defer vendor selection; multi-provider adapter architecture is mandatory |
 | Authentication | Amazon Cognito remains a candidate pending evaluation |
 | Deployment region | AWS is the selected cloud baseline; Singapore remains an unapproved candidate |
@@ -1736,8 +1737,10 @@ No unresolved item in this register authorizes changing an approved product rule
 
 # 36. Approved Technology Stack Reference
 
-Technology selection is governed by **Technology Stack and Infrastructure Decision v1.0** at `docs/TECHNOLOGY_STACK_AND_INFRASTRUCTURE_DECISION.md`.
+Technology selection is governed by **Technology Stack and Infrastructure Decision v1.1** at `docs/TECHNOLOGY_STACK_AND_INFRASTRUCTURE_DECISION.md`.
 
 That decision supersedes the generic technology-category recommendations previously listed in Section 23. The selected baseline is approved, while specific Agent/model and media-processing vendors remain deferred. Both provider domains must use provider-neutral adapters and support multiple vendors. Authentication provider adoption, production region, service sizing, and operational configuration remain open as documented in the decision record.
 
-This section records the cross-document relationship and does not alter Workspace or Media Library product behavior.
+Subscription, entitlement, quota, execution charging, exact video duration, and provider orchestration rules are defined in Business Model, Subscription and Quota Specification v0.1 at `docs/BUSINESS_MODEL_SUBSCRIPTION_AND_QUOTA_SPECIFICATION.md`.
+
+This section records cross-document relationships and does not authorize implementation.

@@ -3,7 +3,7 @@
 **Project:** AURA — Automated Universal Rendering & Art  
 **Document:** Technical Architecture Specification  
 **Status:** Proposed — Technical Clarifications Added  
-**Version:** 0.2  
+**Version:** 0.3  
 **Scope:** Web and Android Platform — Initial Release  
 **Product References:**
 - Media Library Specification v1.1
@@ -1540,7 +1540,7 @@ The Unified Agent Execution Engine is the central orchestration component for ed
 
 The architecture must preserve the approved Workspace and Media Library behavior. Specific Agent/model and media-processing vendors remain deferred under a mandatory multi-provider strategy. Authentication and production region remain pending decisions.
 
-**Current document status: Proposed technical architecture with approved stack baseline recorded separately.**
+**Current document status: Proposed technical architecture with approved stack baseline recorded separately. Version 0.3 aligns the architecture decision register with the approved stack record.**
 
 This document does not authorize application implementation or cloud resource provisioning.
 
@@ -1712,19 +1712,24 @@ The following items are now clarified at the architecture level:
 | Late provider output | Never register cancelled execution output as a successful result |
 | Retry accounting | Separate infrastructure retries from quality recovery attempts |
 | Retention clock | Use server-side UTC timestamps and a 72-hour warning threshold |
+| Technology stack | Use the approved baseline in Technology Stack and Infrastructure Decision v1.0 |
+| Agent and media providers | Defer vendor selection; multi-provider adapter architecture is mandatory |
+| Authentication | Amazon Cognito remains a candidate pending evaluation |
+| Deployment region | AWS is the selected cloud baseline; Singapore remains an unapproved candidate |
 
 The following remain technical or operational decisions requiring evaluation before implementation:
 
 - Exact filename sequence namespace.
-- Cloud provider and region.
-- Authentication provider.
-- Web, Android, and backend frameworks.
-- Database and queue vendors.
-- Object storage provider and versioning configuration.
-- Initial AI model and image/video processing providers.
-- Backup expiration and verifiable physical purge policy.
-- Provider-side retention and deletion guarantees.
-- Infrastructure retry limits, execution timeouts, and cost quotas.
+- Final AWS deployment region and regional architecture.
+- Final authentication provider adoption and account-recovery design.
+- API contract format, versioning, and realtime communication mechanism.
+- Grafana and telemetry hosting model.
+- Database sizing, backup configuration, and recovery objectives.
+- S3 versioning, lifecycle, and verifiable physical purge policy.
+- SQS visibility, retry, dead-letter, and queue-priority configuration.
+- Specific Agent/model and image/video provider vendors, versions, and routing policy (multi-provider required).
+- Provider-side retention, training, and deletion guarantees.
+- Worker sizing, infrastructure retry limits, execution timeouts, and cost quotas.
 
 No unresolved item in this register authorizes changing an approved product rule.
 

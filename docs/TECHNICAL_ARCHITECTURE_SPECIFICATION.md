@@ -101,7 +101,7 @@ Responsibilities:
 - Context Management
 - Model Provider Adapter
 - Media Processing Adapter
-- Revision Quality Control
+- Agent Input and Constraint Verification
 - Recovery Controller
 
 Responsibilities:
@@ -173,7 +173,7 @@ The proposed deployment units are:
    - Media preparation.
    - AI provider communication.
    - Image and video processing.
-   - Quality evaluation.
+   - Technical output validation.
    - Result registration.
 
 4. **Database**
@@ -447,7 +447,7 @@ Example internal states:
 - Provider Submission.
 - Provider Processing.
 - Result Retrieval.
-- Quality Evaluation.
+- Technical Output Validation.
 - Recovery.
 - Result Registration.
 
@@ -1509,7 +1509,7 @@ Implementation should proceed only after the remaining architecture and operatio
 - Initial video editing pipeline.
 - Result registration.
 - Preview asset delivery.
-- Quality evaluation.
+- Technical output validation.
 - Recovery controller.
 
 ## Phase 5 — Revision and Preview Experience

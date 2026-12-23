@@ -1363,25 +1363,11 @@ Deployments should support:
 
 # 23. Recommended Initial Technology Categories
 
-The following are recommended technology categories, not final product decisions.
+The technology and infrastructure baseline is recorded in **Technology Stack and Infrastructure Decision v1.0**. That decision selects Next.js/React/TypeScript for Web, Kotlin/Jetpack Compose for Android, NestJS/Fastify for the core backend, Python for AI/media workers, PostgreSQL on Amazon RDS, Amazon S3, Amazon SQS, ECS/Fargate, and CloudFront. Redis remains optional. OpenTelemetry, Grafana, GitHub Actions, and Terraform are the approved operational directions.
 
-| Layer | Recommended Category | Selection Status |
-|---|---|---|
-| Web | Modern component-based frontend framework | Pending |
-| Android | Native Android or approved cross-platform framework | Pending |
-| Backend | TypeScript, Python, or another suitable server framework | Pending |
-| Database | PostgreSQL-compatible relational database | Recommended |
-| Object Storage | S3-compatible private object storage | Recommended |
-| Queue | Durable message queue | Required capability |
-| Cache | Redis-compatible cache where justified | Optional |
-| AI Integration | External model APIs through provider adapters | Recommended |
-| Media Processing | Specialized image/video processing workers | Required capability |
-| Monitoring | Centralized logs, metrics, and alerting | Required capability |
-| Deployment | Containerized cloud infrastructure | Recommended |
+The stack decision is a separate decision record and must be read together with this architecture specification. It does not select specific Agent/model vendors or media-processing providers. Those integrations remain multi-provider and provider-neutral, with vendor selection deferred. Authentication and deployment region also retain their pending status.
 
-Technology selection must consider operational cost, developer capability, provider availability, security, scaling, and long-term maintainability.
-
-No specific vendor or framework is locked by this document.
+The selected stack must preserve the product and architecture constraints defined in this document.
 
 # 24. Architecture Risks and Mitigations
 
@@ -1438,29 +1424,23 @@ They are technical choices, not permission to change product behavior.
 
 ## 26.1 Infrastructure
 
-- Cloud provider and deployment region.
-- Container hosting strategy.
-- Database hosting model.
-- Object storage provider.
-- Queue technology.
-- Backup architecture.
+- Final production deployment region (Singapore remains a candidate).
+- Backup architecture, recovery objectives, and verified purge policy.
+- Production service sizing, quotas, and configuration.
 
 ## 26.2 AI and Processing Providers
 
-- Initial language model provider.
-- Initial image editing provider.
-- Initial video editing provider.
-- Model selection and routing strategy.
+- Specific Agent/model vendors and model versions (deferred; multi-provider architecture required).
+- Specific image and video processing providers (deferred; multi-provider architecture required).
+- Provider routing, fallback, and capability-selection policy.
 - Provider data retention and training policies.
 - Provider concurrency and rate limits.
 
 ## 26.3 Application Technology
 
-- Web framework.
-- Android development approach.
-- Backend programming language.
-- API contract format.
+- API contract format and versioning.
 - Realtime communication mechanism.
+- Authentication provider adoption (Amazon Cognito remains a candidate pending evaluation).
 
 ## 26.4 Storage and Lifecycle
 
@@ -1554,17 +1534,15 @@ The phases are an implementation proposal. They do not authorize starting develo
 
 # 28. Final Architecture Position
 
-AURA should begin with a cloud-first modular backend, a shared Web and Android service foundation, a relational database for application state, private object storage for media, durable asynchronous processing, and an external AI provider adapter architecture.
+AURA uses the approved technology baseline recorded in **Technology Stack and Infrastructure Decision v1.0**: a cloud-first modular backend, shared Web and Android service foundation, PostgreSQL application state, private object storage, durable asynchronous processing, and provider-neutral AI/media adapters.
 
-The Unified Agent Execution Engine is the central orchestration component for editing workflows.
+The Unified Agent Execution Engine is the central orchestration component for editing workflows. Asset relationships and independent retention lifecycles remain foundational requirements.
 
-Asset relationships and independent retention lifecycles are foundational requirements, not optional optimizations.
+The architecture must preserve the approved Workspace and Media Library behavior. Specific Agent/model and media-processing vendors remain deferred under a mandatory multi-provider strategy. Authentication and production region remain pending decisions.
 
-The architecture must preserve the approved Workspace and Media Library behavior before introducing additional capabilities.
+**Current document status: Proposed technical architecture with approved stack baseline recorded separately.**
 
-**Current document status: Proposed technical architecture, pending user review.**
-
-No implementation, repository changes, or technology vendor selections are authorized by this document.
+This document does not authorize application implementation or cloud resource provisioning.
 
 
 # 29. Lifecycle and Ownership Clarifications
@@ -1749,3 +1727,12 @@ The following remain technical or operational decisions requiring evaluation bef
 - Infrastructure retry limits, execution timeouts, and cost quotas.
 
 No unresolved item in this register authorizes changing an approved product rule.
+
+
+# 36. Approved Technology Stack Reference
+
+Technology selection is governed by **Technology Stack and Infrastructure Decision v1.0** at `docs/TECHNOLOGY_STACK_AND_INFRASTRUCTURE_DECISION.md`.
+
+That decision supersedes the generic technology-category recommendations previously listed in Section 23. The selected baseline is approved, while specific Agent/model and media-processing vendors remain deferred. Both provider domains must use provider-neutral adapters and support multiple vendors. Authentication provider adoption, production region, service sizing, and operational configuration remain open as documented in the decision record.
+
+This section records the cross-document relationship and does not alter Workspace or Media Library product behavior.

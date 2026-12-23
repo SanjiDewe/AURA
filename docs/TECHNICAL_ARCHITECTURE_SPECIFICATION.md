@@ -1317,8 +1317,8 @@ The following scenarios require explicit integration tests:
 12. Preview and Normal Mode do not start duplicate executions.
 13. A revision uses the selected working version.
 14. References remain isolated to their assigned target or thread.
-15. Failed quality checks do not add results to Revision Gallery.
-16. Recovery never exceeds two automatic attempts.
+15. Results that fail technical integrity or explicit user constraints do not enter Revision Gallery.
+16. Provider failover and internal technical recovery remain bounded by operational limits; exact limits are pending technical design.
 17. A failed worker can be recovered without duplicate visible results.
 18. Permanent deletion follows the defined storage purge policy.
 
@@ -1413,8 +1413,8 @@ The technical implementation must preserve these established rules:
 17. Preview interactions are locked during processing.
 18. Revision requests use the selected working version.
 19. Object references remain isolated to their assigned target or thread.
-20. Failed quality-check results do not appear in Revision Gallery.
-21. Automatic quality recovery is limited to two attempts after initial generation.
+20. Results that fail technical integrity or explicit user constraints do not appear in Revision Gallery.
+21. Subjective creative-quality scoring is not a success gate; explicit user constraints and technical integrity are validated.
 22. The Agent should handle routine editing reasoning without unnecessary user configuration.
 
 # 26. Open Technical Decisions
@@ -1628,7 +1628,7 @@ The Workspace specification distinguishes the current revision from the version 
 
 To prevent implementation ambiguity, the backend should maintain separate references:
 
-- **Latest Successful Revision:** The most recently completed revision that passed quality checks.
+- **Latest Successful Revision:** The most recently completed revision that passed technical integrity and explicit user-constraint validation.
 - **Selected Working Revision:** The version currently selected by the user as the context for a subsequent revision request.
 - **Execution Parent Revision:** The exact version recorded as the parent of a submitted revision execution.
 
@@ -1667,7 +1667,7 @@ Completed and Failed are terminal client-facing states. Provider-side cancellati
 
 A later user-requested editing attempt creates a new execution record.
 
-Recovery attempts belonging to one quality-control cycle remain associated with the original execution and must not be presented as independent user-requested revisions.
+Internal technical recovery and provider failover attempts remain associated with the original execution and must not be presented as independent user-requested revisions.
 
 ## 33.3 Late Results After System-Terminated Provider Operations
 
@@ -1680,9 +1680,9 @@ The output must be discarded or handled as a non-user-visible temporary artifact
 AURA must maintain separate counters for:
 
 - Infrastructure retries, such as retrying a transient network or worker failure.
-- bounded internal technical recovery and provider attempts; exact limits remain pending.
+- Provider attempts and internal technical recovery operations.
 
-Infrastructure retries must not increase the quality recovery counter. Internal technical recovery and provider attempts must remain bounded by approved operational limits.
+Each category must have bounded operational limits. Infrastructure retries, provider attempts, and internal recovery must not alter the user's approved quota or weaken explicit output constraints.
 
 # 34. Retention Time Calculation
 

@@ -88,7 +88,7 @@ A shared underlying defect should normally produce one canonical Finding ID with
 
 ## 5. Inspection Scope
 
-RUNNER inspects the full codebase and verifies application behavior at runtime where the required environment and dependencies are available.
+RUNNER performs static inspection across the complete discovered repository inventory, including files that are inactive or not reached by normal user flows. Runtime verification applies to executable components, services, workflows, and paths for which runtime execution is meaningful and the required environment and dependencies are available. A non-executable file is not required to be executed; it remains subject to applicable static, configuration, dependency, or other inspection.
 
 Scope includes, where present:
 
@@ -215,7 +215,7 @@ The Central Runner follows the approved specialist inventory in a controlled que
 
 RUNNER uses a tool-agnostic architecture. It is not permanently tied to one scanner, test framework, build system, or vendor.
 
-Every tool used in an official audit must be registered and approved before use.
+Every tool used in an official audit must be registered and approved before use. The AURA Project Owner is the approval authority for adding a tool to the official Tool Registry and for approving material changes to its version, permissions, filesystem scope, network access, or execution behavior. A Developer may propose and technically assess a tool but may not self-approve its use in an official audit.
 
 The Tool Registry records, as applicable:
 
@@ -262,7 +262,7 @@ NOT APPLICABLE requires a reason. NOT CHECKED and BLOCKED remain visible in the 
 
 ### 9.4 Coverage Calculation and Audit Completeness
 
-The Central Runner calculates coverage from the inventory and recorded check results. Reports state the denominator and calculation method so a percentage cannot hide excluded items.
+The Central Runner calculates coverage at the applicable inventory-check level. The coverage percentage is **CHECKED ÷ (CHECKED + NOT CHECKED + BLOCKED) × 100**. NOT APPLICABLE items are excluded from this percentage only when their non-applicability is justified and recorded; they remain visible in the report and in the total inventory counts. If there are no applicable checks, the percentage is reported as not applicable rather than 100%.
 
 A percentage alone is insufficient. The report shows counts and identities for checked, not checked, blocked, and not applicable items, with reasons where required.
 
@@ -364,7 +364,8 @@ The following is illustrative only. It is not an actual finding or an implementa
       "audit_id": "AUDIT-YYYY-NNNN",
       "project": "AURA",
       "repository_revision": "<commit-or-revision>",
-      "status": "completed",
+      "execution_status": "completed",
+      "audit_outcome": "complete | incomplete | blocked",
       "coverage": {
         "checked": 0,
         "not_checked": 0,
@@ -458,7 +459,7 @@ Every audit report provides:
 11. Resource waiting, execution interruptions, and relevant operational events.
 12. Repair and revalidation status for findings carried over from earlier audits.
 
-The audit status distinguishes at least complete, incomplete, and blocked outcomes. A successful report must not conceal missing required checks.
+The execution status records whether the audit process itself completed, failed, or was interrupted. The audit outcome separately records whether required coverage is complete, incomplete, or blocked. An execution may complete while its audit outcome is incomplete; execution completion does not mean the audit passed, the findings are resolved, or the release is approved. A successful report must not conceal missing required checks.
 
 ## 17. Relationship to AURA Quality Pipeline
 

@@ -10,6 +10,7 @@
 - Media Library Specification v1.1
 - Workspace Specification v1.1
 - Platform Delivery and Quality Governance Specification v1.0
+- Runner Architecture and Governance Specification v1.0
 
 ---
 
@@ -404,7 +405,7 @@ Recommended sequence before implementation:
 
 ## 13.1 Platform Delivery and Quality Governance
 
-Platform sequencing, Web maturity criteria, Development/Testing/Production separation, internal real-testing accounts, simulation and real-provider testing, and the formal BUILD → CROSSCHECK → RUNNER → E2E quality process are governed by **Platform Delivery and Quality Governance Specification v1.0**.
+Platform sequencing, Web maturity criteria, Development/Testing/Production separation, internal real-testing accounts, simulation and real-provider testing, and the formal BUILD → CROSSCHECK → RUNNER → E2E quality process are governed by **Platform Delivery and Quality Governance Specification v1.0**. The Runner's specialist architecture, tool registry, resource controls, coverage proof, finding registry, evidence policy, and execution governance are defined in **Runner Architecture and Governance Specification v1.0**.
 
 GitHub Actions remains the selected CI/CD technology. That selection does not imply that the full specialized RUNNER must execute on every commit. The formal Runner is invoked when the project is ready for its defined test cycle, as specified in the governance document. Exact workflow triggers and orchestration remain pending.
 

@@ -9,6 +9,7 @@
 - Technical Architecture Specification v0.4
 - Media Library Specification v1.1
 - Workspace Specification v1.1
+- Platform Delivery and Quality Governance Specification v1.0
 
 ---
 
@@ -400,6 +401,14 @@ Recommended sequence before implementation:
 4. Define security, privacy, secret management, backup, restore, and deletion-verification procedures.
 5. Produce an implementation plan with environment topology, deployment boundaries, migration strategy, and acceptance criteria.
 6. Obtain explicit implementation approval before creating application code or provisioning production infrastructure.
+
+## 13.1 Platform Delivery and Quality Governance
+
+Platform sequencing, Web maturity criteria, Development/Testing/Production separation, internal real-testing accounts, simulation and real-provider testing, and the formal BUILD → CROSSCHECK → RUNNER → E2E quality process are governed by **Platform Delivery and Quality Governance Specification v1.0**.
+
+GitHub Actions remains the selected CI/CD technology. That selection does not imply that the full specialized RUNNER must execute on every commit. The formal Runner is invoked when the project is ready for its defined test cycle, as specified in the governance document. Exact workflow triggers and orchestration remain pending.
+
+The stack must support environment-aware configuration, isolated non-production credentials, and deployment boundaries. Development must not depend on Production-only services or credentials. Exact environment resource topology remains pending.
 
 ## 14. Approval Boundary
 

@@ -11,6 +11,7 @@
 - Business Model, Subscription and Quota Specification v0.1
 - Workspace Specification v1.1
 - Media Library Specification v1.1
+- Runner Architecture and Governance Specification v1.0
 
 ---
 
@@ -192,13 +193,13 @@ RUNNER is one centrally coordinated system containing multiple specialized Runne
 - The central system aggregates results and prevents findings from being silently lost between specialists.
 - Specialized Runners must not modify project code.
 
-The final specialist inventory, exact inspection tools, rule sets, and domain boundaries remain pending technical design. The categories in this section are coverage expectations, not a claim that every specialist has already been implemented.
+The baseline specialist inventory, centralized orchestration, sequential execution, read-only boundary, resource controls, coverage model, finding priorities, evidence policy, finding registry, lifecycle, and exceptional dispositions are defined in **Runner Architecture and Governance Specification v1.0**. This governance document establishes the release and project-level requirements; the Runner specification is authoritative for the detailed Runner architecture. Implementation and tool deployment are not implied by this baseline.
 
 ### 7.5 RUNNER Finding Priorities
 
 Each specialized Runner recommends priority according to the risks in its own domain. A single generic scoring method must not erase domain-specific risk.
 
-The central report must preserve the originating specialist and its rationale. The exact shared priority vocabulary, severity mapping, and escalation rules remain to be finalized.
+The central report must preserve the originating specialist and its rationale. The approved shared priority vocabulary is P0–P3, with domain-specific risk rationale retained as defined in Runner Architecture and Governance Specification v1.0.
 
 ### 7.6 RUNNER Output
 
@@ -244,6 +245,8 @@ The Developer investigates and provides technical evidence. The Owner — the us
 
 If the behavior is confirmed as intentional and safe, the finding may be closed with its evidence, rationale, and Developer/Owner confirmation recorded. If it is not confirmed, it remains unresolved and must be investigated or repaired.
 
+An **ACCEPTED RISK** disposition is distinct from an intentional-behavior or false-positive closure. It requires explicit Owner approval, documented risk acceptance, supporting evidence, rationale, and a traceable record. It does not mean the risk has been repaired or eliminated. Release treatment must follow the Owner-approved disposition and must never be represented as a fixed finding.
+
 A false-positive or intentional-behavior closure is a reviewed disposition, not an unrecorded deletion of the finding.
 
 ## 9. Revalidation and Release Gate
@@ -266,6 +269,7 @@ Release requires all recorded findings to have a completed disposition.
 
 - Defects and risks requiring repair must be repaired and verified.
 - Findings confirmed as intentional and safe may be closed only through the Developer investigation and Owner confirmation process in Section 8.1.
+- A documented ACCEPTED RISK disposition requires explicit Owner approval and must remain visible in the release report; it is not a repaired or eliminated risk.
 - No finding may remain unresolved or be silently waived because its priority is low.
 - Incomplete or unperformed required checks must be disclosed and cannot be represented as successful checks.
 
@@ -296,9 +300,9 @@ Implementation must define and verify:
 - Non-production secrets and provider access.
 - Internal testing account permissions and audit trail.
 - Simulation and real-provider test mechanisms.
-- Specialized Runner inventory and inspection coverage.
-- Finding identity, evidence, status, and traceability.
-- Developer/Owner confirmation records.
+- Implementation of the approved Runner architecture, specialist contracts, tool registry, and inspection coverage.
+- Finding Registry, evidence storage, status, and traceability.
+- Developer/Owner confirmation and ACCEPTED RISK approval records.
 - Revalidation orchestration and release reporting.
 
 No implementation or Production infrastructure provisioning is authorized solely by this specification.
@@ -307,19 +311,15 @@ No implementation or Production infrastructure provisioning is authorized solely
 
 The following remain unresolved and must be designed without changing the approved rules above:
 
-1. **Runner specialist inventory:** exact specialist list, ownership boundaries, and overlap handling.
-2. **Inspection tooling:** concrete static-analysis, security, dependency, architecture, database, and other audit tools.
-3. **Coverage proof:** how the central Runner proves that all repository files and relevant paths were enumerated and assessed.
-4. **Finding taxonomy:** exact severity levels, priority mapping, confidence, duplicate grouping, and escalation rules.
-5. **Finding records:** storage format, identifiers, evidence retention, history, and report format beyond the concise summary.
-6. **Owner confirmation workflow:** how Developer evidence and Owner confirmation are captured and protected from accidental closure.
-7. **CROSSCHECK catalogue:** exact checks and boundaries relative to BUILD and RUNNER.
-8. **Pipeline orchestration:** exact invocation mechanism, artifact hand-off, and failure/report behavior for each stage.
-9. **Environment topology:** exact AWS resources, account/project boundaries, networking, data seeding, and deployment strategy for Development, Testing, and Production.
-10. **Testing account implementation:** account provisioning, admin controls, test entitlement mechanics, and isolation enforcement.
-11. **Payment simulation:** chosen gateway sandbox or internal simulator and supported webhook/failure scenarios.
-12. **Provider test controls:** non-production provider selection, credentials, cost limits, and real-provider test schedule.
-13. **Release evidence retention:** where full reports, finding history, approvals, and revalidation evidence are stored.
+1. **CROSSCHECK catalogue:** exact checks and boundaries relative to BUILD and RUNNER.
+2. **Pipeline orchestration:** exact invocation mechanism, artifact hand-off, and failure/report behavior for each stage.
+3. **Environment topology:** exact AWS resources, account/project boundaries, networking, data seeding, and deployment strategy for Development, Testing, and Production.
+4. **Testing account implementation:** account provisioning, admin controls, test entitlement mechanics, and isolation enforcement.
+5. **Payment simulation:** chosen gateway sandbox or internal simulator and supported webhook/failure scenarios.
+6. **Provider test controls:** non-production provider selection, credentials, cost limits, and real-provider test schedule.
+7. **Release evidence retention:** where full reports, finding history, approvals, and revalidation evidence are stored.
+
+Runner specialist inventory, tool governance, coverage proof, P0–P3 taxonomy, finding records, lifecycle, closure authority, and exceptional dispositions are defined in **Runner Architecture and Governance Specification v1.0**. Their implementation parameters remain governed by that document.
 
 These are technical design remains, not permission to substitute a different environment model, weaken codebase coverage, enable automatic Runner repairs, or waive unresolved findings.
 
@@ -332,6 +332,7 @@ This document complements and does not replace the existing product and architec
 - Business Model, Subscription and Quota Specification remains authoritative for commercial, subscription, payment, quota, and refund rules.
 - Workspace Specification remains authoritative for Workspace and Editing Bubble behavior.
 - Media Library Specification remains authoritative for Library categories, saving, retention, and deletion behavior.
+- Runner Architecture and Governance Specification governs Runner architecture, specialist domains, tool governance, coverage proof, finding management, evidence, and audit execution controls.
 
 If an implementation detail in another document conflicts with the explicit governance rules here, the documents must be reconciled before implementation. Product rules in the Business Model, Workspace, and Media Library specifications must not be silently changed by this governance document.
 

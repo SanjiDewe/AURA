@@ -4,7 +4,7 @@
 **Document:** Technical Architecture Specification  
 **Status:** Proposed — Business and Execution Rules Aligned  
 **Version:** 0.4  
-**Scope:** Web and Android Platform — Initial Release  
+**Scope:** Web-First Delivery; Android Subsequent Expansion; Windows Later Expansion  
 **Product References:**
 - Media Library Specification v1.1
 - Workspace Specification v1.1
@@ -1738,3 +1738,10 @@ That decision supersedes the generic technology-category recommendations previou
 Subscription, entitlement, quota, execution charging, exact video duration, and provider orchestration rules are defined in Business Model, Subscription and Quota Specification v0.1 at `docs/BUSINESS_MODEL_SUBSCRIPTION_AND_QUOTA_SPECIFICATION.md`.
 
 This section records cross-document relationships and does not authorize implementation.
+
+
+# 37. Platform Delivery and Quality Governance Reference
+
+Platform delivery order, Web maturity criteria, Development/Testing/Production environment boundaries, internal real-testing account requirements, AI provider testing strategy, formal quality pipeline, specialized Runner responsibilities, Correction + Repair Runner Result, and release verification rules are governed by **Platform Delivery and Quality Governance Specification v1.0** at `docs/PLATFORM_DELIVERY_AND_QUALITY_GOVERNANCE_SPECIFICATION.md`.
+
+The architecture may describe shared Web and Android capabilities, but this does not imply simultaneous platform release. Web must mature first, Android follows, and Windows is a later expansion. Environment separation must use Development, Testing, and Production; the former generic staging reference is superseded by this approved model.

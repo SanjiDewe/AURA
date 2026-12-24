@@ -112,7 +112,7 @@ Before execution, AURA must display the exact AURA quota amount that will be con
 
 ## 10. Video Seconds and Exact Duration
 
-Video quota is measured in seconds. The requested duration maps directly to the displayed Video Seconds amount; for example, 30 seconds requires 30 Video Seconds, 1 minute 35 seconds requires 95 Video Seconds, and 2 minutes requires 120 Video Seconds.
+**Owner-confirmed rule:** Video quota is measured in individual seconds of final video duration, not in 5-second units. Each subscription plan allocates a balance of Video Seconds. The requested duration maps directly to that usage: a 30-second video consumes 30 Video Seconds, a 1-minute-35-second video consumes 95 Video Seconds, and a 2-minute video consumes 120 Video Seconds.
 
 ### 10.1 User-Selected Duration Is a Required Output Constraint
 
@@ -130,7 +130,7 @@ The exact provider-specific method for achieving duration accuracy, including ge
 
 ### 10.2 Video Quota Charging
 
-The Video Seconds amount approved before execution is the amount charged for a successful output. For a 60-second request, the approved consumption is 60 Video Seconds. The output must pass exact-duration validation before the execution is marked successful and quota is settled.
+The Video Seconds amount displayed and approved before execution is the amount charged for a successful output. Usage is calculated directly from the final output duration in seconds: a successful 120-second video consumes 120 Video Seconds. The output must pass exact-duration validation before the execution is marked successful and quota is settled. Failed executions restore the reserved quota under the failure and refund rules in this specification.
 
 ## 11. Top-Up Products
 
@@ -246,7 +246,6 @@ The following remain pending and must not be treated as approved values or vendo
 - Exact technical methods for producing and validating arbitrary requested video durations across providers.
 - Provider list, provider-specific capability matrix, and provider terms.
 - Operational limits for provider timeouts, retries, failover, and cost ceilings.
-- Final quota calculation details for operations beyond direct requested video duration.
 - Monitoring thresholds and commercial cost guardrails.
 
 ## 20. Relationship to Other Specifications

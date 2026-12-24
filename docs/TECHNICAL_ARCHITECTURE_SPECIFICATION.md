@@ -1338,29 +1338,23 @@ Testing should include:
 
 # 22. Deployment and Environment Architecture
 
-AURA should separate development, staging, and production environments.
+AURA must maintain three distinct environments: **Development, Testing, and Production**.
 
-Each environment should have isolated:
+- **Development** supports implementation, debugging, experimentation, and early verification.
+- **Testing** supports controlled, realistic validation before Production, including internal real-world testing.
+- **Production** serves real users and real commercial transactions.
 
-- Database resources.
-- Object storage.
-- Queue infrastructure.
-- API credentials.
-- Provider credentials.
-- Logging and monitoring.
-- Deployment configuration.
+Staging is not the name or replacement for the approved Testing environment.
 
-Production data must not be copied into development environments without an approved data-protection process.
+Each environment must have appropriately isolated database resources, object storage, queues, application configuration, API and provider credentials, payment configuration, logs/monitoring, and deployment configuration.
 
-Deployments should support:
+Development must not require a dependency, credential, account, dataset, or service that exists only in Production. Features must have an appropriate non-production path, such as a simulator, sandbox, or isolated non-production credential, where applicable. Environment differences must be explicit and documented while preserving equivalent application behavior and contracts.
 
-- Versioned application releases.
-- Database migration management.
-- Rollback planning.
-- Secret rotation.
-- Health checks.
-- Background worker compatibility.
-- Controlled configuration changes.
+Production data must not be copied into Development or Testing without an approved data-protection process.
+
+Deployments should support versioned releases, database migration management, rollback planning, secret rotation, health checks, background-worker compatibility, and controlled configuration changes.
+
+The environment model, internal testing account, and quality pipeline are governed by **Platform Delivery and Quality Governance Specification v1.0** at docs/PLATFORM_DELIVERY_AND_QUALITY_GOVERNANCE_SPECIFICATION.md.
 
 # 23. Recommended Initial Technology Categories
 

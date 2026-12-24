@@ -9,6 +9,8 @@
 - Media Library Specification v1.1
 - Workspace Specification v1.1
 - Business Model, Subscription and Quota Specification v0.1
+- Platform Delivery and Quality Governance Specification v1.0
+- Runner Architecture and Governance Specification v1.0
 
 ---
 
@@ -1356,7 +1358,7 @@ Deployments should support versioned releases, database migration management, ro
 
 The environment model, internal testing account, and quality pipeline are governed by **Platform Delivery and Quality Governance Specification v1.0** at docs/PLATFORM_DELIVERY_AND_QUALITY_GOVERNANCE_SPECIFICATION.md.
 
-# 23. Recommended Initial Technology Categories
+# 23. Approved Technology Baseline Reference
 
 The technology and infrastructure baseline is recorded in **Technology Stack and Infrastructure Decision v1.1**. That decision selects Next.js/React/TypeScript for Web, Kotlin/Jetpack Compose for Android, NestJS/Fastify for the core backend, Python for AI/media workers, PostgreSQL on Amazon RDS, Amazon S3, Amazon SQS, ECS/Fargate, and CloudFront. Redis remains optional. OpenTelemetry, Grafana, GitHub Actions, and Terraform are the approved operational directions.
 
@@ -1535,7 +1537,7 @@ The Unified Agent Execution Engine is the central orchestration component for ed
 
 The architecture must preserve the approved Workspace and Media Library behavior. Specific Agent/model and media-processing vendors remain deferred under a mandatory multi-provider strategy. Authentication and production region remain pending decisions.
 
-**Current document status: Proposed technical architecture with approved stack baseline recorded separately. Version 0.3 aligns the architecture decision register with the approved stack record.**
+**Current document status: Proposed technical architecture with the approved technology baseline recorded separately. Version 0.4 aligns the architecture decision register with the approved stack record.**
 
 This document does not authorize application implementation or cloud resource provisioning.
 
@@ -1742,6 +1744,6 @@ This section records cross-document relationships and does not authorize impleme
 
 # 37. Platform Delivery and Quality Governance Reference
 
-Platform delivery order, Web maturity criteria, Development/Testing/Production environment boundaries, internal real-testing account requirements, AI provider testing strategy, formal quality pipeline, specialized Runner responsibilities, Correction + Repair Runner Result, and release verification rules are governed by **Platform Delivery and Quality Governance Specification v1.0** at `docs/PLATFORM_DELIVERY_AND_QUALITY_GOVERNANCE_SPECIFICATION.md`.
+Platform delivery order, Web maturity criteria, Development/Testing/Production environment boundaries, internal real-testing account requirements, AI provider testing strategy, formal quality pipeline, and release verification rules are governed by **Platform Delivery and Quality Governance Specification v1.0** at `docs/PLATFORM_DELIVERY_AND_QUALITY_GOVERNANCE_SPECIFICATION.md`. Runner architecture, specialist domains, read-only execution, resource controls, coverage proof, finding lifecycle, and audit evidence are governed by **Runner Architecture and Governance Specification v1.0** at `docs/RUNNER_ARCHITECTURE_AND_GOVERNANCE_SPECIFICATION.md`.
 
 The architecture may describe shared Web and Android capabilities, but this does not imply simultaneous platform release. Web must mature first, Android follows, and Windows is a later expansion. Environment separation must use Development, Testing, and Production; the former generic staging reference is superseded by this approved model.

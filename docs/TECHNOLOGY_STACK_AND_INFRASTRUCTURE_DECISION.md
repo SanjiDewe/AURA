@@ -4,7 +4,7 @@
 **Document:** Technology Stack and Infrastructure Decision  
 **Status:** Approved Baseline — Provider Selections Deferred  
 **Version:** 1.1  
-**Scope:** Initial Web and Android Platform; Image and Video Editing Priorities  
+**Scope:** Web-First Delivery; Android Subsequent Expansion; Image and Video Editing Priorities  
 **Related Documents:**
 - Technical Architecture Specification v0.4
 - Media Library Specification v1.1
